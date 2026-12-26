@@ -2,7 +2,7 @@ name: refresh stats
 
 on:
   schedule:
-    - cron: "23 5 * * *"      # daily, a few minutes off the hour
+    - cron: "23 * * * *"      # hourly, so it keeps up with the profile's own total
   workflow_dispatch:
 
 permissions:

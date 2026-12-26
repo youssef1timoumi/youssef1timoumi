@@ -1,56 +1,38 @@
-<div align="center">
+<img src="./ascii.svg" align="left" width="46%" alt="ASCII portrait of Youssef Timoumi">
 
-<img src="./ascii.svg" width="520" alt="youssef1timoumi"/>
+### Youssef Timoumi
 
-<img src="./stats.svg" width="620" alt="Contributions in the last year"/>
+Software engineer in Tunisia. Online I go by Reiner.
 
-[github](https://github.com/youssef1timoumi) &nbsp;·&nbsp;
-[linkedin](https://www.linkedin.com/in/youssef-timoumi-45a003318/) &nbsp;·&nbsp;
-[upwork](https://www.upwork.com/freelancers/youssef1timoumi) &nbsp;·&nbsp;
-[email](mailto:youssef1timoumi@hotmail.com)
+I write native desktop apps in Rust, and web backends, integrations and automation in TypeScript, Java and Python.
 
-</div>
+At the moment I'm working on [Madara](https://github.com/youssef1timoumi/Madara), a live island for Windows and Linux, and [Reiner's Music](https://github.com/youssef1timoumi/reiners-music), a native YouTube Music player. I also contribute to [ytm-rs](https://github.com/grapedjuice/ytm-rs), the project that player is based on.
 
----
+Open to freelance and remote work.
 
-### Hi, I'm Youssef 👋 *(aka Reiner)*
+[LinkedIn](https://www.linkedin.com/in/youssef-timoumi-45a003318/) · [Upwork](https://www.upwork.com/freelancers/youssef1timoumi) · [Email](mailto:youssef1timoumi@hotmail.com)
 
-Software engineer working across full-stack apps, automation, and bots. Most of my time goes into shipping backends, wiring up integrations, and building tools that take the boring parts of a workflow off people's hands.
+<br clear="left">
 
-Lately I've been doing a lot of Angular/Spring work, Stripe and S3 integrations, automated PDF/report generation, and keeping production deployments running on VPS and AWS.
+<img src="./stats.svg" width="100%" alt="My GitHub contributions over the last year, drawn as a calendar of ASCII characters">
 
-```
-💼  open to freelance & remote work
-💬  Python · TypeScript · Java · automation · cloud
-```
+### Open source
 
----
+<p><a href="https://github.com/youssef1timoumi/Madara"><img src="https://raw.githubusercontent.com/youssef1timoumi/Madara/main/docs/lyrics.gif" width="55.6%" alt="Madara lighting up song lyrics word by word at the edge of the screen"></a> <a href="https://github.com/youssef1timoumi/reiners-music"><img src="https://raw.githubusercontent.com/youssef1timoumi/reiners-music/main/docs/readme/hero.jpg" width="43.2%" alt="Reiner's Music: the home page and the player with synced lyrics"></a></p>
 
-### Tech I work with
+| Project | What it is | Built with |
+| :-- | :-- | :-- |
+| [Madara](https://github.com/youssef1timoumi/Madara) | Lyrics, media controls, notifications and per-app sound at the edge of the screen. Under 1 MB on Windows. | Rust, Direct2D, Cairo |
+| [Reiner's Music](https://github.com/youssef1timoumi/reiners-music) | Native YouTube Music player with word-by-word lyrics, plus iPhone and Android companions. Based on ytm-rs. | Rust, egui, Kotlin, Swift |
+| [Smart Parking](https://github.com/youssef1timoumi/Smart-Parking) | Scale-model car park with RFID entry, billing and an operator dashboard. | ESP32, C++, Node.js |
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat&logo=node.js&logoColor=white)
-![Java](https://img.shields.io/badge/Java-007396?style=flat&logo=openjdk&logoColor=white)
-![C++](https://img.shields.io/badge/C++-00599C?style=flat&logo=cplusplus&logoColor=white)
+Merged into [ytm-rs](https://github.com/grapedjuice/ytm-rs):
 
-![Angular](https://img.shields.io/badge/Angular-DD0031?style=flat&logo=angular&logoColor=white)
-![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat&logo=nextdotjs&logoColor=white)
-![Express](https://img.shields.io/badge/Express-000000?style=flat&logo=express&logoColor=white)
-![Spring](https://img.shields.io/badge/Spring-6DB33F?style=flat&logo=spring&logoColor=white)
+- [Slowed + reverb, bass boost and a wider reverb](https://github.com/grapedjuice/ytm-rs/pull/1248)
+- [Discord status that stays on the right song after quick changes](https://github.com/grapedjuice/ytm-rs/pull/1358)
 
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat&logo=postgresql&logoColor=white)
-![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=flat&logo=mongodb&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)
-![AWS](https://img.shields.io/badge/AWS-232F3E?style=flat&logo=amazonwebservices&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat&logo=githubactions&logoColor=white)
-![n8n](https://img.shields.io/badge/n8n-EA4B71?style=flat&logo=n8n&logoColor=white)
+### Tools I use
 
----
-
-### What I usually build
-
-- **Full-stack apps** — Angular / Next.js front ends on top of Spring or Express APIs and Postgres
-- **Automation & bots** — Discord/Slack bots, web scrapers, and n8n / Make / Zapier workflows that connect APIs end to end
-- **Payments & integrations** — Stripe, AWS (Lambda, S3, RDS), Google APIs, Notion, Airtable
-- **Infra** — Dockerized deployments, CI/CD with GitHub Actions, VPS setup and upkeep
+Rust, TypeScript, Python, Java and C++.<br>
+Angular, Next.js, Spring and Express, on PostgreSQL or MongoDB.<br>
+Docker, AWS and GitHub Actions to ship it. Stripe, Google APIs, Discord, Slack and n8n to connect it.

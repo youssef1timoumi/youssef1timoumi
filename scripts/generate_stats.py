@@ -1,21 +1,19 @@
 #!/usr/bin/env python3
-"""Draw stats.svg -- the contribution year, as a hero total and a sparkline.
+"""Draw stats.svg -- the contribution calendar, in the portrait's characters.
 
 Standard library only, so the workflow needs no install step.
 
-Two ways in, same shape of data out:
-  * GITHUB_TOKEN set (how the workflow runs it) -> the GraphQL API.
-  * no token (how you run it by hand) -> the public contributions fragment
-    at github.com/users/<login>/contributions, which needs no auth.
+The total has to match the one GitHub prints above the calendar on the profile.
+That one covers whole weeks: this week, plus the 52 before it, from a Sunday.
+A plain "last 365 days" comes out up to six days short.
 
-The window is pinned to whole UTC days rather than measured from request time.
-Otherwise "the past year" drifts by a few hours every night, days slide between
-week buckets, the sparkline moves a fraction of a pixel, and the workflow
-commits noise forever.
+So the public calendar at github.com/users/<login>/contributions is the source:
+it is what visitors see, and it needs no token. If it can't be read and
+GITHUB_TOKEN is set, the GraphQL API is asked for the same 53 weeks.
 
 Env:
   GH_LOGIN      user to summarise (default: youssef1timoumi)
-  GITHUB_TOKEN  optional; uses the API instead of the public page
+  GITHUB_TOKEN  optional; only used when the public page fails
 """
 import base64
 import json
@@ -30,24 +28,31 @@ FONT_DIR = os.path.join(ROOT, "scripts", "fonts")
 OUT = os.path.join(ROOT, "stats.svg")
 LOGIN = os.environ.get("GH_LOGIN") or "youssef1timoumi"
 
-WIDTH, HEIGHT = 620, 148
+WIDTH, HEIGHT = 846, 196
+COL_W, ROW_H = WIDTH / 53, 17
+GRID_Y = 62             # baseline of the Sunday row
+GLYPH = 15
+# Quiet to busy, from the portrait's ramp. Upper bounds are contributions a day.
+STEPS = [(0, "."), (2, ":"), (5, "+"), (10, "#"), (None, "@")]
 REVEAL = 1.30           # seconds; matches the portrait's typing cadence
-UA = f"{LOGIN}-profile-stats"
+UA = "profile-stats"
 
 # The portrait's ink is the data ink, so the whole header reads as one material.
-LIGHT = dict(data="#6e7681", emph="#424a53", dim="#8c959f", surface="#ffffff")
-DARK = dict(data="#c9d1d9", emph="#f0f6fc", dim="#8b949e", surface="#0d1117")
+LIGHT = dict(data="#6e7681", emph="#424a53", dim="#59636e")
+DARK = dict(data="#c9d1d9", emph="#f0f6fc", dim="#9198a1")
 MONO = ("JBMono,ui-monospace,SFMono-Regular,Menlo,Consolas,"
         "&apos;Liberation Mono&apos;,monospace")
 
 QUERY = """
-query($login: String!, $from: DateTime!, $to: DateTime!) {
+query($login: String!, $a: DateTime!, $b: DateTime!, $c: DateTime!, $d: DateTime!) {
   user(login: $login) {
-    contributionsCollection(from: $from, to: $to) {
-      contributionCalendar {
-        weeks { contributionDays { contributionCount date } }
-      }
-    }
+    older: contributionsCollection(from: $a, to: $b) { ...days }
+    newer: contributionsCollection(from: $c, to: $d) { ...days }
+  }
+}
+fragment days on ContributionsCollection {
+  contributionCalendar {
+    weeks { contributionDays { contributionCount date } }
   }
 }
 """
@@ -55,10 +60,9 @@ query($login: String!, $from: DateTime!, $to: DateTime!) {
 
 # ------------------------------------------------------------------ data
 
-def window():
-    today = datetime.now(timezone.utc).date()
-    start = today - timedelta(days=364)
-    return f"{start.isoformat()}T00:00:00Z", f"{today.isoformat()}T23:59:59Z"
+def first_day(today):
+    """The Sunday GitHub's calendar starts on: 52 weeks before this week's."""
+    return today - timedelta(days=(today.weekday() + 1) % 7 + 364)
 
 
 def get(url, headers=None, data=None):
@@ -69,10 +73,16 @@ def get(url, headers=None, data=None):
 
 
 def from_api(token):
-    since, until = window()
-    body = json.dumps({"query": QUERY,
-                       "variables": {"login": LOGIN, "from": since,
-                                     "to": until}}).encode()
+    # 53 weeks is more than the one year the API takes at once, hence halves.
+    today = datetime.now(timezone.utc).date()
+    start = first_day(today)
+    middle = start + timedelta(days=182)
+    body = json.dumps({"query": QUERY, "variables": {
+        "login": LOGIN,
+        "a": f"{start}T00:00:00Z",
+        "b": f"{middle - timedelta(days=1)}T23:59:59Z",
+        "c": f"{middle}T00:00:00Z",
+        "d": f"{today}T23:59:59Z"}}).encode()
     payload = json.loads(get("https://api.github.com/graphql",
                              {"Authorization": f"bearer {token}",
                               "Content-Type": "application/json"}, body))
@@ -81,9 +91,14 @@ def from_api(token):
     user = (payload.get("data") or {}).get("user")
     if not user:
         raise RuntimeError(f"no such user: {LOGIN}")
-    weeks = user["contributionsCollection"]["contributionCalendar"]["weeks"]
-    return [(d["date"], d["contributionCount"])
-            for w in weeks for d in w["contributionDays"]]
+    days = {}
+    for half, lo, hi in (("older", start, middle - timedelta(days=1)),
+                         ("newer", middle, today)):
+        for week in user[half]["contributionCalendar"]["weeks"]:
+            for d in week["contributionDays"]:
+                if str(lo) <= d["date"] <= str(hi):
+                    days[d["date"]] = d["contributionCount"]
+    return sorted(days.items())
 
 
 def from_page():
@@ -108,45 +123,27 @@ def from_page():
             days.append((date.group(1), counts.get(cell.group(1) if cell
                                                    else "", 0)))
     if not days:
-        raise SystemExit(f"could not read the calendar for {LOGIN}")
-    return days
+        raise RuntimeError(f"could not read the calendar for {LOGIN}")
+
+    # The page prints its own total. If the days don't add up to it, the markup
+    # changed: better to stop than to publish a number that contradicts it.
+    said = re.search(r"([\d,]+)\s+contributions?\s+in the last year", html)
+    total = sum(c for _, c in days)
+    if not said or int(said.group(1).replace(",", "")) != total:
+        raise RuntimeError(f"calendar adds up to {total}, the page says "
+                           f"{said.group(1) if said else 'nothing'}")
+    return sorted(days)
 
 
 def collect():
-    """The API when a token is around, the public calendar otherwise.
-
-    The API is the better source -- it is what the profile itself reports --
-    but a page-shaped fallback means a token problem degrades to slightly
-    staler numbers instead of a red workflow and a stale graphic.
-    """
-    token = os.environ.get("GITHUB_TOKEN")
-    if token:
-        try:
-            return from_api(token)
-        except Exception as exc:                      # noqa: BLE001
-            print(f"API path failed ({exc}); reading the public calendar")
-    return from_page()
-
-
-def summarise(days):
-    """Days -> the three numbers and the week buckets the sparkline draws."""
-    start = datetime.fromisoformat(window()[0][:10]).date()
-    days = [(d, c) for d, c in sorted(set(days))
-            if datetime.fromisoformat(d).date() >= start]
-    if not days:
-        raise SystemExit(f"no contribution days in range for {LOGIN}")
-
-    first = datetime.fromisoformat(days[0][0]).date()
-    first -= timedelta(days=(first.weekday() + 1) % 7)   # back to Sunday
-    weekly = {}
-    for d, c in days:
-        bucket = (datetime.fromisoformat(d).date() - first).days // 7
-        weekly[bucket] = weekly.get(bucket, 0) + c
-
-    return dict(total=sum(c for _, c in days),
-                active=sum(1 for _, c in days if c > 0),
-                best_week=max(weekly.values()) if weekly else 0,
-                weekly=[weekly.get(i, 0) for i in range(max(weekly) + 1)])
+    try:
+        return from_page()
+    except Exception as exc:                          # noqa: BLE001
+        token = os.environ.get("GITHUB_TOKEN")
+        if not token:
+            raise
+        print(f"public calendar failed ({exc}); asking the API")
+        return from_api(token)
 
 
 # --------------------------------------------------------------- drawing
@@ -166,19 +163,11 @@ def font_face(filename, weight):
 
 def style():
     def ink(t):
-        return (f".d-f{{fill:{t['data']}}}.d-s{{stroke:{t['data']}}}"
-                f".e-f{{fill:{t['emph']}}}.m-f{{fill:{t['dim']}}}"
-                f".r{{stroke:{t['surface']}}}")
+        return (f".d{{fill:{t['data']}}}.e{{fill:{t['emph']}}}"
+                f".m{{fill:{t['dim']}}}")
     return (f"<style>{font_face('jbmono-400.woff2', 400)}"
-            f"{font_face('jbmono-600.woff2', 600)}"
-            f"{ink(LIGHT)}.w{{fill:{LIGHT['data']};opacity:.13}}"
-            f"@media(prefers-color-scheme:dark){{{ink(DARK)}"
-            f".w{{fill:{DARK['data']};opacity:.16}}}}</style>")
-
-
-def fade(delay, dur=0.45):
-    return (f'<animate attributeName="opacity" from="0" to="1" '
-            f'begin="{delay:.2f}s" dur="{dur}s" fill="freeze"/>')
+            f"{font_face('jbmono-600.woff2', 600)}{ink(LIGHT)}.z{{opacity:.45}}"
+            f"@media(prefers-color-scheme:dark){{{ink(DARK)}}}</style>")
 
 
 def text(x, y, body, size, cls, anchor="start", bold=False):
@@ -187,60 +176,57 @@ def text(x, y, body, size, cls, anchor="start", bold=False):
     return f'<text x="{x}" y="{y}" class="{cls}" font-size="{size}"{a}{w}>{body}</text>'
 
 
-def draw(s):
-    weekly = s["weekly"] or [0]
-    peak = max(weekly) or 1
+def glyph(count):
+    return next(g for top, g in STEPS if top is None or count <= top)
+
+
+def draw(days):
+    total = sum(c for _, c in days)
+    active = sum(1 for _, c in days if c)
+    first = datetime.fromisoformat(days[0][0]).date()
+
     p = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" '
-         f'height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" fill="none" '
+         f'height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" '
          f'font-family="{MONO}">', style()]
 
-    p.append(f'<g opacity="0">{fade(0.10)}'
-             + text(0, 50, s["total"], 52, "e-f", bold=True)
-             + text(0, 72, "contributions in the last year", 12, "m-f")
-             + "</g>")
-    for i, (val, lab) in enumerate([(s["active"], "active days"),
-                                    (s["best_week"], "best week")]):
-        p.append(f'<g opacity="0">{fade(0.30 + i * 0.12)}'
-                 + text(WIDTH, 30 + i * 40, val, 19, "e-f", "end", bold=True)
-                 + text(WIDTH, 47 + i * 40, lab, 11, "m-f", "end") + "</g>")
-
-    base, top = HEIGHT - 10, HEIGHT - 58
-    span, step = base - top, WIDTH / max(len(weekly) - 1, 1)
-    pts = [(i * step, base - (v / peak) * span) for i, v in enumerate(weekly)]
-    line = "".join(f"L{x:.1f} {y:.1f}" for x, y in pts)
-    tail = "".join(f"L{x:.1f} {y:.1f}" for x, y in pts[1:])
-
-    p.append(f'<clipPath id="sp"><rect x="0" y="{top - 6}" '
-             f'height="{span + 8}" width="0"><animate attributeName="width" '
-             f'from="0" to="{WIDTH}" begin="0.50s" dur="{REVEAL}s" '
-             f'fill="freeze"/></rect></clipPath>')
-    p.append('<g clip-path="url(#sp)">')
-    p.append(f'<path d="M{pts[0][0]:.1f} {base:.1f}{line}'
-             f'L{pts[-1][0]:.1f} {base:.1f}Z" class="w"/>')
-    p.append(f'<path d="M{pts[0][0]:.1f} {pts[0][1]:.1f}{tail}" '
-             f'class="d-s" stroke-width="2" stroke-linejoin="round" '
-             f'stroke-linecap="round"/>')
+    p.append(f'<clipPath id="cal"><rect y="0" height="{HEIGHT}" width="0">'
+             f'<animate attributeName="width" from="0" to="{WIDTH}" '
+             f'begin="0.3s" dur="{REVEAL}s" fill="freeze"/></rect></clipPath>'
+             '<g clip-path="url(#cal)">')
+    cells, month, label_end = [], None, 0
+    for d, count in days:
+        date = datetime.fromisoformat(d).date()
+        col, row = divmod((date - first).days, 7)
+        x = (col + 0.5) * COL_W
+        if row == 0 and date.month != month:
+            # A month with only its last days on show has no room for a name.
+            if x >= label_end and not (col == 0 and date.day > 14):
+                p.append(text(f"{col * COL_W:.1f}", 34, date.strftime("%b"),
+                              12, "m"))
+                label_end = x + 2 * COL_W
+            month = date.month
+        cls = ("m z" if count == 0 else "d" if count <= 5 else "e")
+        cells.append(text(f"{x:.1f}", GRID_Y + row * ROW_H, glyph(count),
+                          GLYPH, cls, "middle", bold=count > 5))
+    p += cells
     p.append("</g>")
-    # the cursor that rides the reveal's edge, as in the portrait
-    p.append(f'<rect y="{top - 6}" width="2" height="{span + 8}" class="d-f" '
-             f'opacity="0"><animate attributeName="x" from="0" to="{WIDTH}" '
-             f'begin="0.50s" dur="{REVEAL}s" fill="freeze"/>'
-             f'<set attributeName="opacity" to="0.55" begin="0.50s"/>'
-             f'<set attributeName="opacity" to="0" '
-             f'begin="{0.50 + REVEAL:.2f}s"/></rect>')
-    ex, ey = pts[-1]
-    p.append(f'<circle cx="{ex - 2:.1f}" cy="{ey:.1f}" r="4.5" class="e-f r" '
-             f'stroke-width="2" opacity="0">{fade(0.50 + REVEAL, 0.35)}</circle>')
+
+    foot = HEIGHT - 8
+    p.append(text(0, foot, f'<tspan class="e" font-weight="600">{total:,}'
+                  f'</tspan> contributions in the last year, on '
+                  f'<tspan class="e" font-weight="600">{active}</tspan> days',
+                  14, "m"))
+    p.append(text(WIDTH, foot, "less " + " ".join(g for _, g in STEPS)
+                  + " more", 14, "m", "end"))
     p.append("</svg>")
-    return "".join(p)
+    return "".join(p), total, active
 
 
 def main():
-    s = summarise(collect())
+    svg, total, active = draw(collect())
     with open(OUT, "w", encoding="utf-8") as f:
-        f.write(draw(s))
-    print(f"stats.svg: {s['total']} contributions, {s['active']} active days, "
-          f"best week {s['best_week']}, {len(s['weekly'])} weeks")
+        f.write(svg)
+    print(f"stats.svg: {total} contributions on {active} days")
 
 
 if __name__ == "__main__":
