@@ -4,9 +4,9 @@
 
 Software engineer in Tunisia. Online I go by Reiner.
 
-I write native desktop apps in Rust, and web backends, integrations and automation in TypeScript, Java and Python.
+I build web platforms, online stores, bots and desktop apps, and I look after the servers they run on. That has meant aviation software in Angular and Spring, a shop on FastAPI, Discord bots in TypeScript, and native apps in Rust.
 
-At the moment I'm working on [Madara](https://github.com/youssef1timoumi/Madara), a live island for Windows and Linux, and [Reiner's Music](https://github.com/youssef1timoumi/reiners-music), a native YouTube Music player. I also contribute to [ytm-rs](https://github.com/grapedjuice/ytm-rs), the project that player is based on.
+Most of my client work is in private repositories, so there's a summary of it below.
 
 Open to freelance and remote work.
 
@@ -16,23 +16,28 @@ Open to freelance and remote work.
 
 <img src="./stats.svg" width="100%" alt="My GitHub contributions over the last year, drawn as a calendar of ASCII characters">
 
-### Open source
+### Work for others
 
-<p><a href="https://github.com/youssef1timoumi/Madara"><img src="https://raw.githubusercontent.com/youssef1timoumi/Madara/main/docs/lyrics.gif" width="55.6%" alt="Madara lighting up song lyrics word by word at the edge of the screen"></a> <a href="https://github.com/youssef1timoumi/reiners-music"><img src="https://raw.githubusercontent.com/youssef1timoumi/reiners-music/main/docs/readme/hero.jpg" width="43.2%" alt="Reiner's Music: the home page and the player with synced lyrics"></a></p>
+| Project | What I did | Built with |
+| :-- | :-- | :-- |
+| [SkyClear](https://info.skyclear.aero) | Flight-support platform for overflight permits and ground handling. I built the handling side: requests, replies by email, PDFs, and billing through Stripe. I also set up its staging server and deployment. | Angular, Spring Boot, PostgreSQL, Docker |
+| Online phone store | Storefront with product variants, filters and guest checkout, plus the admin dashboard and the API behind it. | React, FastAPI, MongoDB, Redis |
+| [Madinah Innovators](https://github.com/MadinahInnovators/MI-landingpage) | Worked on the organisation's website: stored contact messages, and an admin dashboard for its blog and FAQs. | Express, Node.js |
+
+### My own projects
 
 | Project | What it is | Built with |
 | :-- | :-- | :-- |
-| [Madara](https://github.com/youssef1timoumi/Madara) | Lyrics, media controls, notifications and per-app sound at the edge of the screen. Under 1 MB on Windows. | Rust, Direct2D, Cairo |
-| [Reiner's Music](https://github.com/youssef1timoumi/reiners-music) | Native YouTube Music player with word-by-word lyrics, plus iPhone and Android companions. Based on ytm-rs. | Rust, egui, Kotlin, Swift |
+| [Reiner](https://reinersbot.space) | Discord bot for League of Legends communities: custom lobbies with MMR, games, AI chat, moderation and a web dashboard. | TypeScript, React |
+| [Reiner's Music](https://github.com/youssef1timoumi/reiners-music) | Native YouTube Music player with word-by-word lyrics, plus phone apps. Based on [ytm-rs](https://github.com/grapedjuice/ytm-rs). | Rust, Kotlin, Swift |
+| [Madara](https://github.com/youssef1timoumi/Madara) | Lyrics, media controls and notifications at the edge of the screen, on Windows and Linux. | Rust |
 | [Smart Parking](https://github.com/youssef1timoumi/Smart-Parking) | Scale-model car park with RFID entry, billing and an operator dashboard. | ESP32, C++, Node.js |
+| [ReiShare](https://github.com/youssef1timoumi/ReiShare) | File sharing over a local network or the internet. | Python |
 
-Merged into [ytm-rs](https://github.com/grapedjuice/ytm-rs):
-
-- [Slowed + reverb, bass boost and a wider reverb](https://github.com/grapedjuice/ytm-rs/pull/1248)
-- [Discord status that stays on the right song after quick changes](https://github.com/grapedjuice/ytm-rs/pull/1358)
+<p><a href="https://github.com/youssef1timoumi/Madara"><img src="https://raw.githubusercontent.com/youssef1timoumi/Madara/main/docs/lyrics.gif" width="55.6%" alt="Madara lighting up song lyrics word by word at the edge of the screen"></a> <a href="https://github.com/youssef1timoumi/reiners-music"><img src="https://raw.githubusercontent.com/youssef1timoumi/reiners-music/main/docs/readme/hero.jpg" width="43.2%" alt="Reiner's Music: the home page and the player with synced lyrics"></a></p>
 
 ### Tools I use
 
-Rust, TypeScript, Python, Java and C++.<br>
-Angular, Next.js, Spring and Express, on PostgreSQL or MongoDB.<br>
-Docker, AWS and GitHub Actions to ship it. Stripe, Google APIs, Discord, Slack and n8n to connect it.
+TypeScript, Java, Python, Rust and C++.<br>
+Angular, React, Next.js, Spring, Express and FastAPI, on PostgreSQL or MongoDB.<br>
+Docker, AWS, nginx and GitHub Actions to ship it. Stripe, Google APIs, Discord, Slack and n8n to connect it.
