@@ -14,8 +14,6 @@ Open to freelance and remote work.
 
 <br clear="left">
 
-<img src="./stats.svg" width="100%" alt="My GitHub contributions over the last year, drawn as a calendar of ASCII characters">
-
 ### Work for others
 
 | Project | What I did | Built with |

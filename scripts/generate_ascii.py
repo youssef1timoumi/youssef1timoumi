@@ -32,8 +32,7 @@ FONT = os.path.join(ROOT, "scripts", "fonts", "jbmono-ramp.woff2")
 SRC = os.path.join(ROOT, "avatar.jpg")
 OUT = os.path.join(ROOT, "ascii.svg")
 
-# Light to dark. The stat graphics quote steps of this same ramp, so the whole
-# header reads as one material.
+# Light to dark.
 RAMP = " .`:-=+*cs#%@"
 COLS = 114                       # characters per row
 CELL_W, CELL_H = 7.74, 15.0      # 0.600em advance at 12.9px, and the line box
